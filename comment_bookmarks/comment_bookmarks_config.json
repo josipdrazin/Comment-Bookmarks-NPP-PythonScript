@@ -1,0 +1,28 @@
+{
+  "keywords": [
+    "BUG",
+    "FIXME",
+    "TODO",
+    "HACK",
+    "OPTIMIZE",
+    "REVIEW",  
+    "NOTE",	
+    "BOOKMARK",
+    "SECTION", 
+    "REGION"
+  ], 
+  "colors": {
+    "FIXME": "#D84315", 
+    "BOOKMARK": "#1565C0", 
+    "REVIEW": "#6A1B9A", 
+    "OPTIMIZE": "#00838F", 
+    "NOTE": "#2E7D32", 
+    "REGION": "#283593", 
+    "HACK": "#AD1457", 
+    "SECTION": "#0D47A1", 
+    "TODO": "#EF6C00", 
+    "BUG": "#C62828"
+  }, 
+  "show_decls": true, 
+  "run_on_startup": true
+}
