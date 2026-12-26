@@ -6,6 +6,8 @@ from .npp_wx import (
 	ensure_wx_app,
 	stop_wx_idle_pump,
 )
+from .helpers import to_unicode
+
 
 try:
 	from Npp import notepad, NOTIFICATION
@@ -130,7 +132,7 @@ class NppDockablePanel(wx.Frame):
 
 		tb = tTbData()
 		tb.hClient = hwnd
-		tb.pszName = unicode(self.PANEL_NAME)
+		tb.pszName = to_unicode(self.PANEL_NAME)
 		tb.dlgID = _next_dlg_id
 		_next_dlg_id += 1
 		tb.uMask = DOCK_POSITIONS.get(self.DOCKING.lower(), DOCK_POSITIONS["right"])
