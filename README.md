@@ -126,9 +126,9 @@ You can edit keywords via **Preferences > Manage Keywords...** in the panel tool
 ---
 ## Support This Project
 
-[![Donate via Revolut](https://shields.io)](https://revolut.me/josipdrazin)
+[![Donate via Revolut](https://shields.io)](https://revolut.me)
 
-If these Notepad++ tools save you time and you'd like to support further development, you can **[support the project via Revolut](https://revolut.me/josipdrazin)** (supports cards, Apple Pay, Google Pay, and Revolut transfers).
+If **Comments Bookmarks** helps you navigate your code faster in Notepad++ and you'd like to support further development, you can **[support the project via Revolut](https://revolut.me)** (supports cards, Apple Pay, Google Pay, and Revolut transfers).
 
 Other ways to help:
 - ⭐ **Star the repository** so more Notepad++ users can discover it
