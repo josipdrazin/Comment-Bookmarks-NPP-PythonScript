@@ -50,6 +50,12 @@ A native dockable sidebar panel for **Notepad++** (built with **PythonScript** a
 
 ## Installation
 
+### Download
+1. Download **`CommentBookmarks.py`** (or the source `.zip`) from the [Releases](../../releases) page.
+2. Copy `CommentBookmarks.py` into your Notepad++ PythonScript user scripts folder (typically `%APPDATA%\Notepad++\plugins\config\PythonScript\scripts\`).
+3. Run it via **Plugins → Python Script → Scripts → CommentBookmarks**.
+
+
 1. Copy the plugin files into your Notepad++ `PythonScript\scripts\` directory:  
     
     
