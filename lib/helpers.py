@@ -1,7 +1,4 @@
 # -*- coding: utf-8 -*-
-import base64
-import fnmatch
-import mimetypes
 import os
 import re
 import sys
@@ -64,39 +61,16 @@ def to_unicode(val):
         return val.decode("utf-8", "replace")
     return text_type(val)
 
-
-def grep(pattern, text, ignore_case=False, line_numbers=True):
-    flags = re.IGNORECASE if ignore_case else 0
-    rx = re.compile(fnmatch.translate(pattern), flags)
-    lines = text.splitlines() if isinstance(text, (str, text_type)) else text
-
-    results = []
-    for line_num, line in enumerate(lines, start=1):
-        clean_line = line.rstrip("\r\n")
-        if rx.search(clean_line):
-            results.append("{}:{}".format(line_num, clean_line) if line_numbers else clean_line)
-
-    return "\n".join(results)
-
-
-def write_at_cursor(string):
-    if editor is None:
-        return
-    start_pos = editor.getSelectionStart()
-    editor.replaceSel(string)
-    end_pos = start_pos + len(string)
-    editor.setSel(end_pos, end_pos)
-    editor.grabFocus()
-
-
-def encode_image(img_path):
-    with open(img_path, "rb") as f:
-        mime = mimetypes.guess_type(os.path.basename(img_path))[0] or "image/png"
-        b64 = base64.b64encode(f.read()).decode("ascii")
-    return "data:{};base64,{}".format(mime, b64)
+def _has_doc_entries(path):
+    if not path or not os.path.isdir(path):
+        return False
+    try:
+        return len(os.listdir(path)) > 0
+    except Exception:
+        return False
 
 def resolve_docs_dir(local_fallback=None):
-    """Resolve offline docs directory: env var -> local editor docs -> %USERPROFILE%/docs."""
+    """Resolve offline docs directory across Notepad++, Sublime Text, and Standalone modes."""
     candidates = []
 
     env_dir = os.environ.get("EDGE_DOCK_DOCS", "").strip()
@@ -106,11 +80,27 @@ def resolve_docs_dir(local_fallback=None):
     if local_fallback:
         candidates.append(local_fallback)
 
-    user_docs = os.path.join(os.path.expanduser("~"), "docs")
-    candidates.append(user_docs)
+    # Repo-relative / sibling PythonScript\docs (covers Sublime & Standalone launched from repo)
+    here = os.path.dirname(os.path.abspath(__file__))          # ...\npp_edge_dock\core
+    scripts_dir = os.path.dirname(here)                        # ...\PythonScript\scripts
+
+    candidates.append(os.path.join(os.path.dirname(scripts_dir), "docs"))
+
+    # Global user docs & standard/portable Notepad++ docs locations
+    candidates.extend([
+        os.path.join(os.path.expanduser("~"), "docs"),
+        os.path.expandvars(r"%APPDATA%\Notepad++\plugins\Config\PythonScript\docs"),
+        os.path.expandvars(r"%USERPROFILE%\apps\Notepad++\plugins\Config\PythonScript\docs"),
+        r"C:\Program Files\Notepad++\plugins\Config\PythonScript\docs",
+        r"C:\Program Files (x86)\Notepad++\plugins\Config\PythonScript\docs",
+    ])
+
+    for path in candidates:
+        if _has_doc_entries(path):
+            return path
 
     for path in candidates:
         if path and os.path.isdir(path):
             return path
 
-    return local_fallback or user_docs
+    return local_fallback or os.path.join(os.path.expanduser("~"), "docs")
