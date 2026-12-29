@@ -101,30 +101,41 @@ COLOUR_SET = [
 
 DEFAULT_KEYWORDS = [item[0] for item in COLOUR_SET]
 DEFAULT_COLORS = {item[0]: item[1] for item in COLOUR_SET}
-DECL_COLOR = Colour(90, 105, 120)
+DECL_COLOR     = Colour(90, 105, 120)
+MD_MAJOR_COLOR = Colour(45, 75, 125)   # Muted steel-navy for H1–H3
+MD_MINOR_COLOR = Colour(115, 125, 140) # Soft cool-slate for H4–H6
 
 DECL_BY_LANG = {
-	LANGTYPE.PHP:        re.compile(r"^\s*(?:abstract\s+|final\s+|public\s+|private\s+|protected\s+|static\s+)*(function|class|interface|trait|namespace)\s+([A-Za-z_]\w*)"),
+	LANGTYPE.BASH:       re.compile(r"^\s*(?:(function)\s+)?([A-Za-z_]\w*)\s*\(\s*\)\s*\{"),
 	LANGTYPE.C:          re.compile(r"^\s*(?:typedef\s+)?(struct|enum|union)\s+([A-Za-z_]\w*)"),
 	LANGTYPE.CPP:        re.compile(r"^\s*(?:template\s*<[^>]+>\s*)?(class|struct|namespace|enum(?:\s+class)?)\s+([A-Za-z_]\w*)"),
 	LANGTYPE.CS:         re.compile(r"^\s*(?:public|private|protected|internal|static|abstract|sealed|partial|\s)*(class|struct|interface|enum|namespace|record)\s+([A-Za-z_]\w*)"),
+	LANGTYPE.CSS:        re.compile(r"^\s*(?:@(keyframes|media|supports)\s+([^{]+?)|([.#*:[A-Za-z_-][^{;]*?))\s*(?:\{|,)\s*$"),
+	LANGTYPE.HTML:       re.compile(r"^\s*<(section|article|header|footer|nav|main|aside|form|table|div|h[1-6])\b[^>]*?\b(?:id|name|class)\s*=\s*[\"']([^\"']+)[\"']", re.IGNORECASE),
 	LANGTYPE.JAVA:       re.compile(r"^\s*(?:public|private|protected|static|abstract|final|\s)*(class|interface|enum|@interface)\s+([A-Za-z_]\w*)"),
-	LANGTYPE.SQL:        re.compile(r"^\s*CREATE\s+(?:OR\s+REPLACE\s+)?(TABLE|VIEW|PROCEDURE|FUNCTION|TRIGGER)\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z0-9_.\[\]\"`]+)", re.IGNORECASE),
-	LANGTYPE.JS:         re.compile(r"^\s*(?:(function|class)\s+([A-Za-z_$][\w$]*)|(?:var\s+)?([A-Za-z_$][\w$.]*)\s*[:=]\s*(function)\b)"),
 	LANGTYPE.JAVASCRIPT: re.compile(r"^\s*(?:export\s+(?:default\s+)?)?(?:async\s+)?(?:(function\*?|class)\s+([A-Za-z_$][\w$]*)|(?:(?:var|let|const)\s+)?([A-Za-z_$][\w$.]*)\s*[:=]\s*(?:async\s+)?(function)\b)"),
-	LANGTYPE.PYTHON:     re.compile(r"^\s*(?:async\s+)?(def|class)\s+([A-Za-z_]\w*)"),
+	LANGTYPE.JS:         re.compile(r"^\s*(?:(function|class)\s+([A-Za-z_$][\w$]*)|(?:var\s+)?([A-Za-z_$][\w$.]*)\s*[:=]\s*(function)\b)"),
 	LANGTYPE.LUA:        re.compile(r"^\s*(?:local\s+)?(function)\s+([A-Za-z_][\w.:]*)"),
-	LANGTYPE.BASH:       re.compile(r"^\s*(?:(function)\s+)?([A-Za-z_]\w*)\s*\(\s*\)\s*\{"),
+	LANGTYPE.PHP:        re.compile(r"^\s*(?:abstract\s+|final\s+|public\s+|private\s+|protected\s+|static\s+)*(function|class|interface|trait|namespace)\s+([A-Za-z_]\w*)"),
+	LANGTYPE.PYTHON:     re.compile(r"^\s*(?:async\s+)?(def|class)\s+([A-Za-z_]\w*)"),
 	LANGTYPE.RUBY:       re.compile(r"^\s*(def|class|module)\s+([A-Za-z_][\w:!?=]*)"),
+	LANGTYPE.SQL:        re.compile(r"^\s*CREATE\s+(?:OR\s+REPLACE\s+)?(TABLE|VIEW|PROCEDURE|FUNCTION|TRIGGER)\s+(?:IF\s+NOT\s+EXISTS\s+)?([A-Za-z0-9_.\[\]\"`]+)", re.IGNORECASE),
 }
 
+SCRIPT_OPEN_RE  = re.compile(r"<script\b(?![^>]*\bsrc\s*=)[^>]*>", re.IGNORECASE)
+SCRIPT_CLOSE_RE = re.compile(r"</script\s*>", re.IGNORECASE)
+STYLE_OPEN_RE   = re.compile(r"<style\b[^>]*>", re.IGNORECASE)
+STYLE_CLOSE_RE  = re.compile(r"</style\s*>", re.IGNORECASE)
+
 DECL_BY_EXT = {
-	".ts":   re.compile(r"^\s*(?:export\s+)?(?:abstract\s+)?(function|class|interface|type|enum|namespace)\s+([A-Za-z_$][\w$]*)"),
-	".tsx":  re.compile(r"^\s*(?:export\s+)?(?:abstract\s+)?(function|class|interface|type|enum|namespace)\s+([A-Za-z_$][\w$]*)"),
-	".ps1":  re.compile(r"^\s*(function|filter|class|enum)\s+([A-Za-z_-][\w-]*)", re.IGNORECASE),
-	".psm1": re.compile(r"^\s*(function|filter|class|enum)\s+([A-Za-z_-][\w-]*)", re.IGNORECASE),
-	".go":   re.compile(r"^\s*(func|type)\s+(?:\([^)]+\)\s*)?([A-Za-z_]\w*)"),
-	".rs":   re.compile(r"^\s*(?:pub(?:\([^)]+\))?\s+)?(?:async\s+)?(fn|struct|enum|trait|impl|mod)\s+([A-Za-z_]\w*)"),
+	".md":       re.compile(r"^\s*(#{1,6})\s+(.+?)\s*#*\s*$"),
+	".markdown": re.compile(r"^\s*(#{1,6})\s+(.+?)\s*#*\s*$"),
+	".ts":       re.compile(r"^\s*(?:export\s+)?(?:abstract\s+)?(function|class|interface|type|enum|namespace)\s+([A-Za-z_$][\w$]*)"),
+	".tsx": 	 re.compile(r"^\s*(?:export\s+)?(?:abstract\s+)?(function|class|interface|type|enum|namespace)\s+([A-Za-z_$][\w$]*)"),
+	".ps1": 	 re.compile(r"^\s*(function|filter|class|enum)\s+([A-Za-z_-][\w-]*)", re.IGNORECASE),
+	".psm1":	 re.compile(r"^\s*(function|filter|class|enum)\s+([A-Za-z_-][\w-]*)", re.IGNORECASE),
+	".go": 		 re.compile(r"^\s*(func|type)\s+(?:\([^)]+\)\s*)?([A-Za-z_]\w*)"),
+	".rs": 		 re.compile(r"^\s*(?:pub(?:\([^)]+\))?\s+)?(?:async\s+)?(fn|struct|enum|trait|impl|mod)\s+([A-Za-z_]\w*)"),
 }
 
 SC_FOLDLEVELBASE = 0x400
@@ -424,12 +435,100 @@ class CommentBookmarksPanel(NppDockablePanel):
 						break
 		return ranges
 
+	def _find_style_css_ranges(self, total_lines):
+		"""Detect CSS { ... } block ranges inside <style> tags so Scintilla can fold them."""
+		if notepad.getLangType() != LANGTYPE.HTML:
+			return []
+		ranges = []
+		in_style = False
+		brace_stack = []
+
+		for i in range(total_lines):
+			line_text = editor.getLine(i)
+			matched_style, in_style, scan_text = self._extract_embedded_block(
+				line_text, STYLE_OPEN_RE, STYLE_CLOSE_RE, in_style
+			)
+			if not matched_style:
+				brace_stack = []
+				continue
+
+			clean = re.sub(r"//.*$|/\*.*?\*/|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'", "", scan_text)
+			for ch in clean:
+				if ch == "{":
+					# If selector started on a preceding comma-separated line, fold from the first selector line
+					header_line = i
+					while header_line > 0 and editor.getLine(header_line - 1).rstrip().endswith(","):
+						header_line -= 1
+					brace_stack.append(header_line)
+				elif ch == "}" and brace_stack:
+					start_line = brace_stack.pop()
+					if i > start_line:
+						ranges.append((start_line, i))
+		return ranges
+
+	def _find_markdown_ranges(self, total_lines):
+		"""Detect # Heading section ranges in .md files, ignoring fenced code blocks."""
+		ext = os.path.splitext(notepad.getCurrentFilename())[1].lower()
+		if ext not in (".md", ".markdown"):
+			return []
+
+		ranges = []
+		stack = []  # list of (heading_level, start_line)
+		in_fence = False
+		fence_char = ""
+
+		for i in range(total_lines):
+			line = editor.getLine(i)
+			stripped = line.lstrip()
+
+			# Toggle fenced code blocks (``` or ~~~) so '# python comments' aren't treated as headings
+			if stripped.startswith("```") or stripped.startswith("~~~"):
+				ch = stripped[0]
+				if not in_fence:
+					in_fence = True
+					fence_char = ch
+				elif ch == fence_char:
+					in_fence = False
+				continue
+
+			if in_fence:
+				continue
+
+			m = re.match(r"^\s*(#{1,6})\s+\S", line)
+			if m:
+				level = len(m.group(1))
+				# Close any open headings of equal or deeper level at the line before this heading
+				while stack and stack[-1][0] >= level:
+					_, start_line = stack.pop()
+					end_line = i - 1
+					while end_line > start_line and not editor.getLine(end_line).strip():
+						end_line -= 1
+					if end_line > start_line:
+						ranges.append((start_line, end_line))
+				stack.append((level, i))
+
+		# Close remaining open headings at EOF
+		last_non_empty = total_lines - 1
+		while last_non_empty > 0 and not editor.getLine(last_non_empty).strip():
+			last_non_empty -= 1
+
+		while stack:
+			_, start_line = stack.pop()
+			if last_non_empty > start_line:
+				ranges.append((start_line, last_non_empty))
+
+		return ranges
+
 	def apply_custom_folding(self):
 		if editor.getMarginWidthN(2) == 0:
 			editor.setMarginWidthN(2, 14)
 			editor.setProperty("fold", "1")
 		total_lines = editor.getLineCount()
-		ranges = self._find_bookmark_ranges(total_lines)
+		ranges = (
+			self._find_bookmark_ranges(total_lines)
+			+ self._find_style_css_ranges(total_lines)
+			+ self._find_markdown_ranges(total_lines)
+		)
 		if not ranges:
 			return
 		editor.clearDocumentStyle()
@@ -457,7 +556,30 @@ class CommentBookmarksPanel(NppDockablePanel):
 		if editor.getFoldLevel(start_line) & SC_FOLDLEVELHEADERFLAG:
 			last = editor.getLastChild(start_line, -1)
 			if last > start_line:
+				total_lines = editor.getLineCount()
+				# Scintilla's HTML/CSS fold levels often end one line before the closing '}' or '</tag>'
+				if last + 1 < total_lines:
+					next_line = editor.getLine(last + 1).strip()
+					if next_line.startswith("}") or next_line.startswith("</"):
+						return last + 1
 				return last
+
+		total_lines = editor.getLineCount()
+		depth = 0
+		opened = False
+		for i in range(start_line, min(total_lines, start_line + 500)):
+			line = re.sub(r"//.*$|/\*.*?\*/|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'", "", editor.getLine(i))
+			for ch in line:
+				if ch == "{":
+					depth += 1
+					opened = True
+				elif ch == "}":
+					depth -= 1
+			if opened and depth <= 0:
+				return i
+			if not opened and i > start_line and line.strip().endswith(";"):
+				break
+
 		return start_line
 
 	def fold_all_bookmarks(self, collapse=True):
@@ -512,14 +634,72 @@ class CommentBookmarksPanel(NppDockablePanel):
 		ext = os.path.splitext(notepad.getCurrentFilename())[1].lower()
 		return DECL_BY_EXT.get(ext)
 
+	@staticmethod
+	def _extract_embedded_block(line_text, open_re, close_re, is_open):
+		open_m = open_re.search(line_text)
+		close_m = close_re.search(line_text)
+
+		if open_m and close_m and open_m.end() <= close_m.start():
+			return True, False, line_text[open_m.end():close_m.start()]
+		if open_m:
+			return True, True, line_text[open_m.end():]
+		if close_m:
+			return True, False, line_text[:close_m.start()]
+		if is_open:
+			return True, True, line_text
+		return False, False, line_text
+
 	def refresh_bookmarks(self, force_rescan=True):
 		self.search_input.ChangeValue("")
 		if force_rescan or not self.bookmarks_list:
 			self.bookmarks_list = []
 			self.apply_custom_folding()
 			decl_regex = self._get_decl_regex()
+			is_html = (notepad.getLangType() == LANGTYPE.HTML)
+			ext = os.path.splitext(notepad.getCurrentFilename())[1].lower()
+			is_md = ext in (".md", ".markdown")
+			in_fence = False
+			fence_char = ""
+			js_regex = DECL_BY_LANG.get(LANGTYPE.JAVASCRIPT)
+			css_regex = DECL_BY_LANG.get(LANGTYPE.CSS)
+			in_script = False
+			in_style = False
+
 			lines = str(editor.getText()).splitlines()
+			skip_until = -1
 			for i, line_text in enumerate(lines):
+				scan_text = line_text
+				active_regex = decl_regex
+
+				if is_html:
+					matched_script, in_script, script_slice = self._extract_embedded_block(
+						line_text, SCRIPT_OPEN_RE, SCRIPT_CLOSE_RE, in_script
+					)
+					if matched_script:
+						scan_text = script_slice
+						active_regex = js_regex
+					else:
+						matched_style, in_style, style_slice = self._extract_embedded_block(
+							line_text, STYLE_OPEN_RE, STYLE_CLOSE_RE, in_style
+						)
+						if matched_style:
+							scan_text = style_slice
+							active_regex = css_regex
+				if is_md:
+					stripped = line_text.lstrip()
+					if stripped.startswith("```") or stripped.startswith("~~~"):
+						ch = stripped[0]
+						if not in_fence:
+							in_fence = True
+							fence_char = ch
+						elif ch == fence_char:
+							in_fence = False
+						continue
+					if in_fence:
+						active_regex = None
+				if i <= skip_until:
+					continue
+
 				match = self.start_regex.search(line_text)
 				if match:
 					tag = match.group(1).upper()
@@ -533,11 +713,34 @@ class CommentBookmarksPanel(NppDockablePanel):
 						"desc": desc,
 						"search_text": "{} line {} {}".format(tag.lower(), i + 1, desc.lower()),
 					})
-				elif decl_regex:
-					dm = decl_regex.match(line_text)
+				elif active_regex:
+					dm = active_regex.match(scan_text)
 					if dm:
-						kind = (dm.group(1) or dm.group(4) or "DEF").upper()
-						name = dm.group(2) or dm.group(3) or ""
+						if active_regex is css_regex:
+							kind = (dm.group(1) or "CSS").upper()
+							if dm.group(1):
+								name = (dm.group(2) or "").strip()
+							else:
+								# Collect all comma-separated selectors up to the opening '{'
+								sel_parts = []
+								cur_idx = i
+								while cur_idx < len(lines):
+									part = re.sub(r"/\*.*?\*/", "", lines[cur_idx]).strip()
+									if "{" in part:
+										sel_parts.append(part.split("{", 1)[0].strip())
+										skip_until = cur_idx
+										break
+									sel_parts.append(part.rstrip(",").strip())
+									if not part.endswith(","):
+										break
+									cur_idx += 1
+								name = ", ".join(p for p in sel_parts if p)
+						elif dm.group(1) and dm.group(1).startswith("#"):
+							kind = "H{}".format(len(dm.group(1)))
+							name = (dm.group(2) or "").strip()
+						else:
+							kind = (dm.group(1) or dm.group(4) or "DEF").upper()
+							name = dm.group(2) or dm.group(3) or ""
 						if name:
 							end_line = self._get_block_end(i)
 							self.bookmarks_list.append({
@@ -548,6 +751,7 @@ class CommentBookmarksPanel(NppDockablePanel):
 								"desc": name,
 								"search_text": "{} line {} {}".format(kind.lower(), i + 1, name.lower()),
 							})
+
 		self._apply_sort()
 		self.render_bookmarks(self.bookmarks_list)
 
@@ -570,9 +774,14 @@ class CommentBookmarksPanel(NppDockablePanel):
 				color = self.tag_colors[bm["tag"]]
 			elif bm["tag"] in self.keywords:
 				color = Colour(0, 0, 0)
+			elif bm["tag"] in ("H1", "H2", "H3"):
+				color = MD_MAJOR_COLOR
+			elif bm["tag"] in ("H4", "H5", "H6"):
+				color = MD_MINOR_COLOR
 			else:
 				color = DECL_COLOR
 			self.list_ctrl.SetItemTextColour(row, color)
+
 		self.list_ctrl.Thaw()
 
 	def _apply_sort(self):
@@ -765,4 +974,6 @@ def insert_bookmark_at_cursor(parent=None):
 
 
 if __name__ == "__main__":
+#	from lib.icon_registry import ensure_script_icon
+#	ensure_script_icon(__file__, ICON_DATA_URI, add_to_toolbar=True)
 	show_sidebar(delay_sec=0.0)
